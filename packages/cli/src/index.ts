@@ -46,7 +46,7 @@ import {
   updateInstallment,
   updateMovement,
 } from "@mitarasca/core";
-import { loadConfig, resolveConfigPath } from "@mitarasca/core";
+import { type DbPathSource, loadConfig, resolveConfigPath, resolveDbSource } from "@mitarasca/core";
 // Subpath aparte: el barrel lo importa también la web (vía tipos de la api) y no tiene bun-types.
 import { seedDemoDb } from "@mitarasca/core/seed-demo";
 import { Command } from "commander";
@@ -182,12 +182,23 @@ program
 
 program
   .command("imagenes-nuevas")
-  .description("Lista las imágenes de data/inbox/ que todavía no fueron procesadas")
-  .option("--dir <ruta>", "Directorio a inspeccionar", "data/inbox")
+  .description(
+    "Lista las imágenes del inbox (paths.inbox del config) que todavía no fueron procesadas"
+  )
+  .option(
+    "--dir <ruta>",
+    "Directorio a inspeccionar (default: paths.inbox del config, o data/inbox)"
+  )
   .option("--json", "Output en formato JSON")
-  .action(async (opts: { dir: string; json?: boolean }) => {
+  .action(async (opts: { dir?: string; json?: boolean }) => {
+    const dir = opts.dir ?? loadConfig().paths?.inbox ?? "data/inbox";
+    if (!existsSync(dir)) {
+      throw new Error(
+        `El inbox no existe: ${resolve(dir)}. Crealo con \`mkdir -p\` o revisá paths.inbox (\`mitarasca config path\`).`
+      );
+    }
     const glob = new Bun.Glob("*.{png,jpg,jpeg,webp}");
-    const paths = (await Array.fromAsync(glob.scan({ cwd: opts.dir, absolute: true }))).sort();
+    const paths = (await Array.fromAsync(glob.scan({ cwd: dir, absolute: true }))).sort();
     const { nuevas, salteadas } = await partitionImages(getDb(), paths);
 
     if (opts.json) {
@@ -1469,14 +1480,44 @@ configCmd
 
 configCmd
   .command("path")
-  .description("Muestra las rutas de config de proyecto y global")
+  .description("Muestra qué configs existen, de dónde sale la DB y las rutas efectivas")
   .option("--json", "Output en formato JSON")
   .action((opts: { json?: boolean }) => {
     const paths = resolveConfigPath();
-    if (opts.json) console.log(JSON.stringify(paths, null, 2));
-    else {
-      console.log(`project: ${paths.projectPath}`);
-      console.log(`global:  ${paths.globalPath}`);
+    const db = resolveDbSource();
+    const config = loadConfig();
+    const info = {
+      ...paths,
+      projectExists: existsSync(paths.projectPath),
+      globalExists: existsSync(paths.globalPath),
+      db: { ...db, exists: existsSync(db.path) },
+      paths: config.paths ?? {},
+    };
+    if (opts.json) {
+      console.log(JSON.stringify(info, null, 2));
+      return;
+    }
+    const estado = (ok: boolean) => (ok ? "existe" : "no existe");
+    const DB_SOURCE_LABEL: Record<DbPathSource, string> = {
+      env: "variable DB_PATH",
+      demo: "modo demo",
+      config: "db_path del config",
+      installed: "fallback XDG (modo instalado)",
+      "repo-fallback":
+        "fallback: data/ del clon donde corre la CLI (no hay db_path en ningún config)",
+    };
+    console.log(`project: ${paths.projectPath} (${estado(info.projectExists)})`);
+    console.log(`global:  ${paths.globalPath} (${estado(info.globalExists)})`);
+    console.log(`\ndb:      ${db.path} (${estado(info.db.exists)})`);
+    console.log(`         origen: ${DB_SOURCE_LABEL[db.source]}`);
+    const entries = Object.entries(info.paths);
+    if (entries.length === 0) {
+      console.log(
+        "\npaths:   ninguno configurado (imagenes-nuevas usa data/inbox relativo al cwd)"
+      );
+    } else {
+      console.log("\npaths:");
+      for (const [k, v] of entries) console.log(`  ${k.padEnd(9)} ${v} (${estado(existsSync(v))})`);
     }
   });
 

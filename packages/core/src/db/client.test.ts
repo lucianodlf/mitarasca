@@ -95,6 +95,17 @@ describe("resolveDbPath", () => {
     expect(resolveDbPath(tmpCwd)).toBe("/explicit/path.db");
   });
 
+  test("resolveDbSource informa de dónde sale la ruta", async () => {
+    const { resolveDbSource } = await import(`./client.js?t=${Date.now()}`);
+    expect(resolveDbSource(tmpCwd).source).toBe("repo-fallback");
+    const configDir = join(tmpHome, ".config", "mitarasca");
+    mkdirSync(configDir, { recursive: true });
+    writeFileSync(join(configDir, "config.toml"), `db_path = "${join(tmpHome, "cfg.db")}"\n`);
+    expect(resolveDbSource(tmpCwd)).toEqual({ path: join(tmpHome, "cfg.db"), source: "config" });
+    process.env.DB_PATH = "/explicit/path.db";
+    expect(resolveDbSource(tmpCwd).source).toBe("env");
+  });
+
   test("demo en modo instalado va a XDG_DATA_HOME/mitarasca/demo.db", async () => {
     process.env.MITARASCA_DEMO = "1";
     process.env.MITARASCA_INSTALLED = "1";

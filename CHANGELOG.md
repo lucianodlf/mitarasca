@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+### Cambiado
+- `mitarasca imagenes-nuevas` usa `paths.inbox` del config por defecto y, si el inbox no existe, avisa la ruta en vez de fallar con `ENOENT`.
+- `mitarasca config path` indica si cada config existe, de dónde sale la DB (`DB_PATH`, config o fallback) y las rutas de `paths`.
+
+### Corregido
+- El instalador deja `bun` y `~/.local/bin` en el `PATH` del shell; `mitarasca uninstall` avisa de esa línea para borrarla a mano.
+
 ## [0.2.0] - 2026-11-03
 
 ### Añadido

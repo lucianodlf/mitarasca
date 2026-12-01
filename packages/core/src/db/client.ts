@@ -32,17 +32,27 @@ export function resolveDemoDbPath(): string {
   return new URL("data/demo.db", REPO_ROOT).pathname;
 }
 
+export type DbPathSource = "env" | "demo" | "config" | "installed" | "repo-fallback";
+
 /** Precedencia: DB_PATH > MITARASCA_DEMO=1 > db_path del config > XDG (instalado) > <repo>/data. */
-export function resolveDbPath(cwd: string = process.cwd()): string {
-  if (process.env.DB_PATH) return process.env.DB_PATH;
-  if (isDemoMode()) return resolveDemoDbPath();
+export function resolveDbSource(cwd: string = process.cwd()): {
+  path: string;
+  source: DbPathSource;
+} {
+  if (process.env.DB_PATH) return { path: process.env.DB_PATH, source: "env" };
+  if (isDemoMode()) return { path: resolveDemoDbPath(), source: "demo" };
 
   const config = loadConfig(cwd);
-  if (config.db_path) return expandHome(config.db_path);
+  if (config.db_path) return { path: expandHome(config.db_path), source: "config" };
 
-  if (process.env.MITARASCA_INSTALLED === "1") return join(xdgDataDir(), "mitarasca.db");
+  if (process.env.MITARASCA_INSTALLED === "1")
+    return { path: join(xdgDataDir(), "mitarasca.db"), source: "installed" };
 
-  return new URL("data/mitarasca.db", REPO_ROOT).pathname;
+  return { path: new URL("data/mitarasca.db", REPO_ROOT).pathname, source: "repo-fallback" };
+}
+
+export function resolveDbPath(cwd: string = process.cwd()): string {
+  return resolveDbSource(cwd).path;
 }
 
 export class DbNotFoundError extends Error {

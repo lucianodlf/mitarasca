@@ -5,9 +5,10 @@ export {
   getDb,
   isDemoMode,
   resolveDbPath,
+  resolveDbSource,
   resolveDemoDbPath,
 } from "./db/client.js";
-export type { DbClient } from "./db/client.js";
+export type { DbClient, DbPathSource } from "./db/client.js";
 export * from "./db/schema.js";
 export * from "./db/seed.js";
 export * from "./db/bootstrap.js";

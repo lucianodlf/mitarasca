@@ -22,6 +22,7 @@
 
 ## Tabla de contenidos
 
+- [Tabla de contenidos](#tabla-de-contenidos)
 - [Sobre el proyecto](#sobre-el-proyecto)
 - [Capturas](#capturas)
 - [Qué hace hoy](#qué-hace-hoy)
