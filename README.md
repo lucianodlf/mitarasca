@@ -114,7 +114,7 @@ cd mitarasca
 ```
 
 El script instala las dependencias, buildea la web, crea tu base vacía con `mitarasca init`
-y deja el comando `mitarasca` en `~/.local/bin`. Volver a correrlo actualiza. Si terminó
+y deja el comando `mitarasca` en `~/.local/bin` (para actualizar, ver [Actualizar](#actualizar)). Si terminó
 bien, imprime una línea como esta (con rutas absolutas; este es el caso de `curl`, si clonaste
 a mano aparece tu carpeta):
 
@@ -148,6 +148,38 @@ se ve está en [Capturas](#capturas).
 
 Cualquier comando acepta `--demo` para trabajar sobre la demo sin tocar tu base
 (`mitarasca balance --demo`).
+
+### Actualizar
+
+Por `curl`, el mismo comando de la instalación, corrido desde cualquier carpeta:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lucianodlf/mitarasca/main/scripts/install.sh | bash
+```
+
+El script busca dónde está instalado mirando a qué clon apunta `~/.local/bin/mitarasca`, hace
+`git pull` en ese clon (aunque no esté en `~/.local/share/mitarasca`) y reinstala. Si el
+symlink apunta a algo que no es un clon git, o el clon tiene cambios locales, frena y explica
+qué encontró y qué hacer.
+
+Si clonaste a mano, desde tu clon:
+
+```bash
+git pull
+./scripts/install.sh
+```
+
+En los dos casos:
+
+- No se tocan tus datos: la base (`data/` del clon o el `db_path` de tu config) ni
+  `~/.config/mitarasca/config.toml`.
+- Si la versión nueva trae migraciones de la base, `mitarasca init` (lo corre el script) hace
+  antes un backup en `paths.backups`, o en `backups/` junto a la base si no lo configuraste:
+  `<YYYYMMDD-HHMM>_pre-migracion.db`. Un backup manual, cuando quieras, con
+  `mitarasca backup` (sirve con la web abierta).
+- Al final muestra la versión anterior y la nueva. Si `mitarasca web` o el MCP estaban
+  corriendo, siguen con la versión vieja hasta que los reinicies; el script lista los que
+  encuentra.
 
 Para desinstalar, `mitarasca uninstall`: quita el comando del
 PATH, no borra datos y te muestra dónde quedaron, con el `rm -rf` para borrarlos.

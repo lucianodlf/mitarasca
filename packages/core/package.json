@@ -6,7 +6,8 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./seed-demo": "./src/db/seed-demo.ts"
+    "./seed-demo": "./src/db/seed-demo.ts",
+    "./backup": "./src/db/backup.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -4,7 +4,7 @@ La CLI `mitarasca` consulta y carga datos desde la terminal, en el mismo proceso
 dominio y sin servidor.
 
 Madurez: **estable** para las consultas, `movimiento add|update|delete|import`,
-`deuda crear|editar`, `config`, `ui`, `demo`, `mcp` y `uninstall`. **Experimental** para
+`deuda crear|editar`, `config`, `ui`, `demo`, `mcp`, `backup` y `uninstall`. **Experimental** para
 `duplicados`, `imagenes-nuevas`, `deuda borrar`, `deuda compartir`, `cuota pagar|editar` y
 `serve`. Detalle en
 [`docs/features.md`](../features.md#cli).
@@ -23,7 +23,32 @@ mitarasca --help
 O sin clonar a mano: `curl -fsSL https://raw.githubusercontent.com/lucianodlf/mitarasca/main/scripts/install.sh | bash`
 (clona en `~/.local/share/mitarasca`). El script verifica `git` y Bun, instala dependencias,
 buildea la web, crea la base con `mitarasca init` y deja el symlink `~/.local/bin/mitarasca`.
-Volver a correrlo actualiza; `mitarasca uninstall` quita el symlink sin borrar datos.
+`mitarasca uninstall` quita el symlink sin borrar datos.
+
+## Actualizar
+
+- Por `curl`: el mismo `curl ... | bash`, desde cualquier carpeta. Sigue el symlink
+  `~/.local/bin/mitarasca` hasta el clon instalado, hace `git pull --ff-only` ahí y reinstala.
+  Si el symlink no apunta a un clon git, el clon tiene cambios locales o no sigue una rama
+  remota, frena sin tocar nada y dice qué hacer. Con `MITARASCA_DIR` distinto de la
+  instalación existente también frena (para mudarla: `mitarasca uninstall` y reinstalar).
+- Desde un clon: `git pull` y `./scripts/install.sh`. El script no hace `git pull` por su cuenta.
+
+Qué no se toca: la base (`data/` del clon o el `db_path` de la config) y
+`~/.config/mitarasca/config.toml`. Al final se ve la versión anterior y la nueva, y los
+procesos `mitarasca web|serve|mcp` que sigan corriendo con la versión vieja, para reiniciarlos.
+
+### Backup de la base
+
+```bash
+mitarasca backup                      # <YYYYMMDD-HHMM>_manual.db
+mitarasca backup --motivo "antes de importar" --json
+```
+
+Copia consistente con `VACUUM INTO` (sirve con la web o el MCP escribiendo) en `paths.backups`
+de la config o, si no está, en `backups/` junto a la base. `mitarasca init` hace uno
+automático (`_pre-migracion.db`) cuando la base existe y la versión nueva trae migraciones
+pendientes; si no hay migraciones, no crea nada. Los backups viejos no se borran solos.
 
 Sin instalar, desde la carpeta donde clonaste el repo: `bun packages/cli/src/index.ts --help`.
 

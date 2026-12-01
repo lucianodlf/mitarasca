@@ -8,6 +8,7 @@ Niveles de madurez usados acá:
 - **Experimental**: funciona, tambien lo uso pero con bugs conocidos, limitacioens o mejoras pendientes
 
 >cm Callout: siempre podes hacer un backup manual copiando la mitarasca.db antes de probar y listo!
+> resp: desde [067] existe `mitarasca backup` (copia consistente aunque la web esté abierta) y `init` hace uno antes de migrar; el callout puede apuntar a eso en vez de copiar el archivo.
 
 ## Movimientos
 
@@ -117,7 +118,7 @@ herramientas.
 
 - Comandos estables: `movimientos`, `ultimo-movimiento`, `balance`, `informe`, `deudas`,
   `movimiento add|update|delete|import`, `deuda crear|editar`, `config get|set|path`, `ui`,
-  `demo`, `mcp` y `uninstall`.
+  `demo`, `mcp`, `backup` y `uninstall`.
 - Salida `--json` en las consultas.
 - Desde el repo se usa con `bun run --cwd packages/cli dev -- <comando>`.
 

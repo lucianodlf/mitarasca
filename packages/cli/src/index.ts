@@ -10,6 +10,7 @@ import {
   type InvisibleModo,
   type InvisibleRule,
   type MovementDirection,
+  assertDbExists,
   buildFinancialReport,
   createDebt,
   createInvisibleRule,
@@ -48,6 +49,7 @@ import {
 } from "@mitarasca/core";
 import { type DbPathSource, loadConfig, resolveConfigPath, resolveDbSource } from "@mitarasca/core";
 // Subpath aparte: el barrel lo importa también la web (vía tipos de la api) y no tiene bun-types.
+import { backupBeforeMigrate, backupDb, resolveBackupDir } from "@mitarasca/core/backup";
 import { seedDemoDb } from "@mitarasca/core/seed-demo";
 import { Command } from "commander";
 import { z } from "zod";
@@ -1529,8 +1531,30 @@ program
       console.log("En modo demo usá `mitarasca demo` (siembra la DB de demo y abre la web).");
       return;
     }
+    const dbPath = resolveDbPath();
+    const previo = backupBeforeMigrate(dbPath, loadConfig());
+    if (previo) {
+      console.log(
+        `Backup antes de migrar (${previo.pending} migraciones pendientes): ${previo.path}`
+      );
+    }
     ensureDb();
-    console.log(`DB lista: ${resolveDbPath()}`);
+    console.log(`DB lista: ${dbPath}`);
+  });
+
+program
+  .command("backup")
+  .description(
+    "Copia consistente de la DB en paths.backups (o backups/ junto a la DB); sirve con la web corriendo"
+  )
+  .option("--motivo <texto>", "Se agrega al nombre: <YYYYMMDD-HHMM>_<motivo>.db", "manual")
+  .option("--json", "Output en formato JSON")
+  .action((opts: { motivo: string; json?: boolean }) => {
+    const dbPath = assertDbExists(resolveDbPath());
+    const dir = resolveBackupDir(dbPath, loadConfig());
+    const path = backupDb({ dbPath, dir, motivo: opts.motivo });
+    if (opts.json) console.log(JSON.stringify({ db: dbPath, backup: path }));
+    else console.log(`Backup de ${dbPath}\n  -> ${path}`);
   });
 
 program

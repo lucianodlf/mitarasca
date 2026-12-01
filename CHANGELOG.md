@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+### Añadido
+- `mitarasca backup [--motivo <texto>]`: copia consistente de la base en `paths.backups` (o `backups/` junto a la base), aunque la web esté abierta.
+- `mitarasca init` hace un backup de la base antes de aplicar migraciones pendientes.
+
+### Cambiado
+- El instalador por `curl | bash` actualiza la instalación existente donde esté (sigue el symlink `~/.local/bin/mitarasca`) y frena si no es un clon git limpio, en vez de crear otra en `~/.local/share/mitarasca`. Al terminar muestra la versión anterior y la nueva y los procesos de mitarasca que hay que reiniciar.
+
 ## [0.3.0] - 2026-12-01
 
 ### Cambiado
@@ -29,5 +38,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado
 - Docker ya no fija `DB_PATH`; crear antes la carpeta de datos con `mkdir -p data-docker`.
 - Las cuotas heredan las etiquetas de la deuda al crear su movimiento.
 
-[Unreleased]: https://github.com/lucianodlf/mitarasca/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lucianodlf/mitarasca/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/lucianodlf/mitarasca/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/lucianodlf/mitarasca/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lucianodlf/mitarasca/compare/v0.1.1...v0.2.0
